@@ -532,5 +532,3 @@ Example: HTTPS protects communication between your browser and a website.
 | WebSocket       | Bidirectional communication                       |
 | Client-Server   | Centralized architecture                          |
 | P2P             | Peers share resources                             |
-
-My recommendation: Understand TCP vs UDP, HTTP vs WebSocket, and Client-Server vs P2P particularly well. These concepts will be useful when you study real-time systems, chat applications, video streaming and system design.
