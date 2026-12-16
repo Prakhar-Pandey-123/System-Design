@@ -1,612 +1,239 @@
-# **1. Introduction to Monolith vs Microservices**
+# **Monolithic vs Microservices Architecture**
 
-Imagine you're building an e-commerce application. It has several features:
+## **1. Introduction: Monolith vs Microservices**
 
-- User authentication
-- Product management
-- Orders
-- Payments
-- Notifications
-- Reviews
+Imagine you're building an e-commerce application with authentication, products, orders, payments and notifications. The question is: how should you organize its backend?
 
-The question is: how should we organize the backend?
-
-There are two popular architectural approaches:
+There are two approaches:
 
 1. Monolithic Architecture
 2. Microservices Architecture
 
-The main difference is how we organize and deploy different parts of our application.
+The main difference is how we organize, manage and deploy different parts of our backend.
 
-# **2. Monolithic Architecture**
+## **2. Monolithic Architecture**
 
-A monolithic architecture means building the entire backend application as one unified application.
+A monolithic architecture means building the entire backend as one application.
 
-For example, you build authentication, products, orders, payments and notifications inside one Node.js backend.
+For example, in a Node.js application, you might have separate modules for authentication, products, orders, payments and notifications. They can have different folders and files, but everything belongs to the same project.
 
-[What to use? Monolithic or Microservices? | by Helani Seekkubadu | Medium](https://images.openai.com/static-rsc-4/ezp_647jrRf5-Uu6JB0MSZe45-nYDU5XxFEIOm4FbA-uF_heqYTlGYkdsDNwI1svP5VELQ4JMDQqQbKdEv813gPV4jOhMcM6vgKsckvZrK6Bx7KykpyhyWUdV-zNfgmzhCxlrqqVQPKTzkAmpsCWW_XdRMyOq8Mfmw7l_Wi7c3E?purpose=inline)
+This architecture has three important characteristics:
 
-[medium.com](https://medium.com/%40udarahseekku/what-to-use-monolithic-or-microservices-11ec2690d262?utm_source=chatgpt.com)
+- Single Codebase: All modules exist inside one project.
+- Single Entry Point: Generally, one main application starts the entire backend. Requests such as `/users`, `/products` and `/orders` are routed to their respective modules.
+- Tightly Coupled Modules: Modules may depend on each other's internal functions and implementation. For example, if the Order module directly uses internal functions of the Payment module, changing those functions might break the Order module.
 
-### **A. Single Codebase Definition**
+A monolith is not necessarily badly designed. You can organize modules properly and maintain clear boundaries inside one application.
 
-All the modules of your application exist inside one codebase (one project).
+## **3. Disadvantages of Monolithic Architecture**
 
-For example:
+As an application grows, some problems can appear.
 
-- Auth module handles authentication.
-- Product module handles products.
-- Order module handles orders.
-- Payment module handles payments.
+1\. Single Point of Failure: If the entire application crashes because of a serious bug or resource exhaustion, all its features may become unavailable. However, running multiple instances behind a load balancer can improve availability.
 
-They might have separate folders and files, but they're part of the same application.
+2\. Deployment Bottleneck: Suppose you make a small change in the Notification module. You generally need to build and deploy the entire application again, even though other modules haven't changed.
 
-If you want to make changes to the payment module, you work inside the same project.
+3\. Individual Scaling Challenges: Suppose the Product module receives 50,000 requests per minute, while Authentication receives only 1,000. Ideally, you would want to allocate more resources to Products. But because everything is deployed together, you generally need to scale the entire application, which can waste resources.
 
-### **B. Single Entry Point**
+## **4. Microservices Architecture**
 
-Your application generally has one main application entry point.
-
-For example, when you start your Express backend, it starts the entire application.
-
-All requests enter through the same backend application, which then routes them to the appropriate module.
+Instead of building one large backend, we divide the application into smaller, independent applications called services.
 
 For example:
 
-- `/api/users` → User module
-- `/api/products` → Product module
-- `/api/orders` → Order module
+- User Service → Authentication and user management.
+- Product Service → Product information.
+- Order Service → Order management.
+- Payment Service → Payment processing.
+- Notification Service → Sending notifications.
 
-### **C. Tightly Coupled Modules**
+Each service has a specific responsibility and can be developed, tested, deployed and scaled independently.
 
-This means different modules are closely connected and may depend on each other's internal implementation.
+The important characteristics are:
 
-For example:
+1\. Loose Coupling: Services communicate through defined interfaces such as REST APIs, gRPC or messaging systems. For example, the Order Service requests product information from the Product Service without knowing how it internally stores or retrieves that information.
 
-Suppose the Order module directly depends on the internal functions of the Payment module.
+2\. Independent Deployment: If you fix a bug in Payment Service, you only need to deploy that service. Other services don't need to be redeployed.
 
-If you make significant changes to the Payment module, you might accidentally break the Order module.
+3\. Database per Service: Generally, each service owns its own database and data. For example, User Service manages User DB, Product Service manages Product DB and Order Service manages Order DB. Other services must request data through APIs instead of directly accessing another service's database.
 
-This makes independent development and modification more difficult.
+The databases don't necessarily need separate physical servers; they can share infrastructure while maintaining separate ownership.
 
-Note: Not every monolith is poorly designed. You can have a well-structured monolith with properly separated modules.
+Important: Microservices don't necessarily run on tiny machines, and monoliths don't necessarily run on one machine. A monolith can run on multiple servers, and different microservices can have different resource requirements.
 
-# **3. Disadvantages of Monolith**
+## **5. Converting a Monolith into Microservices**
 
-Why do companies sometimes move from monolithic architecture to microservices?
+Suppose your e-commerce application started as a monolith. Over time, it became large, deployments became difficult, multiple teams started working on it, and certain modules started receiving heavy traffic.
 
-Let's understand the problems.
+You decide to migrate to microservices. Should you rewrite everything from scratch? Generally, no. A safer approach is gradual migration.
 
-### **A. Single Point of Failure**
+First, understand your existing application:
 
-Imagine your entire e-commerce backend is running as one application.
+- Identify all modules.
+- Understand their dependencies.
+- Identify shared database tables.
+- Find modules that receive heavy traffic or require frequent changes.
 
-Now suppose a serious bug or resource exhaustion causes the application to crash.
+Then identify which modules would actually benefit from independent deployment or scaling.
 
-Your authentication, products, orders and payments may all become unavailable together.
+For example, you might extract Notification Service first, followed by Payment Service and Product Service.
 
-This is a potential single point of failure.
+After extracting a module, establish communication between the old monolith and the new service using APIs or messaging systems. Gradually redirect the relevant requests to the new service while the monolith continues handling the remaining functionality.
 
-However, it's not guaranteed that every monolith has only one running instance. You can run multiple instances behind a load balancer to improve availability.
+This migration approach is closely related to the Strangler Pattern.
 
-### **B. Deployment Bottleneck**
+## **6. Important Concepts in Microservices Migration**
 
-Suppose you have 10 modules in your application.
+### **A. API Contracts**
 
-You make a small change in the notification module.
+When two services communicate, they need agreed-upon rules.
 
-Even though you only changed notifications, you generally need to build and deploy the entire application again.
+For example, Order Service needs product information from Product Service.
 
-As the application grows, deployments become more complicated.
+An API contract defines:
 
-Also, changes made by different teams can interfere with each other.
-
-### **C. Individual Scaling Challenges**
-
-Suppose your application has:
-
-- Authentication: 1,000 requests/minute.
-- Products: 50,000 requests/minute.
-- Orders: 5,000 requests/minute.
-
-Your product module receives significantly more traffic.
-
-Ideally, you would want to allocate more resources only to the product module.
-
-But in a traditional monolith, the modules are deployed together.
-
-You generally scale the entire application, even though only one module needs additional resources.
-
-This can waste resources.
-
-# **4. Microservices Architecture**
-
-Now imagine splitting that same e-commerce application into independent applications.
-
-Instead of one backend, you create multiple smaller backend services.
-
-[Microservices Best Practices. The Microservices Architecture is an… | by Semaphore | Medium](https://images.openai.com/static-rsc-4/VZihaQ0RHrlkFuO2u-5hKkU21RDp5UNQJSrPjw7BxbZhzkmyma7w_c24EVkeBitXYBuJcbGQl8L8BSEY8lXDt8DmAGzu_TjRcTAbtEggV2-LVtqh3-B7yIfyAIXJXAKfIOvFj7BdnmDuvokq4IQPE5W5zKTSlrfJJ1KS7Qw8D6k?purpose=inline)
-
-[semaphoreci.medium.com](https://semaphoreci.medium.com/microservices-best-practices-eacd67b40680?utm_source=chatgpt.com)
-
-For example:
-
-- User Service
-- Product Service
-- Order Service
-- Payment Service
-- Notification Service
-
-Each service handles a specific business responsibility.
-
-### **A. Definition and Concept**
-
-Microservices architecture means dividing a large application into smaller, independent services.
-
-Each service:
-
-- Has its own responsibility.
-- Can be developed independently.
-- Can be deployed independently.
-- Can communicate with other services.
-
-For example, if you want to change payment functionality, you only need to work on the Payment Service.
-
-You don't necessarily need to modify or redeploy the Product Service or User Service.
-
-### **B. Loosely Coupled Services**
-
-In microservices, services communicate through well-defined interfaces, generally APIs or messaging systems.
-
-They don't need to know each other's internal implementation.
-
-For example:
-
-Suppose the Order Service needs product information.
-
-It sends a request to the Product Service through an API.
-
-The Product Service returns the required information.
-
-The Order Service doesn't need to know how the Product Service internally stores or retrieves that information.
-
-This is loose coupling.
-
-### **C. Independent Build, Run, Test and Deployment**
-
-This is one of the biggest advantages of microservices.
-
-Each service can have its own development and deployment lifecycle.
-
-For example:
-
-- Payment Service can be developed independently.
-- Product Service can be tested independently.
-- Notification Service can be deployed independently.
-
-Suppose you fix a bug in the Payment Service.
-
-You only need to build, test and deploy that service.
-
-Other services don't need to be redeployed.
-
-### **D. Dedicated Database per Service**
-
-In microservices, each service generally owns its own database and data.
-
-For example:
-
-| Service         | Database   |
-| --------------- | ---------- |
-| User Service    | User DB    |
-| Product Service | Product DB |
-| Order Service   | Order DB   |
-| Payment Service | Payment DB |
-
-Why?
-
-Because if all services directly access the same database tables, they become dependent on each other's database structure.
-
-For example, changing the Users table might break multiple services.
-
-With database-per-service, each service controls its own data.
-
-If the Order Service needs user information, it communicates with the User Service rather than directly accessing its database.
-
-Important: Dedicated database doesn't necessarily mean a separate physical database server. Different services can use separate databases or logical database instances on shared infrastructure.
-
-# **5. Common Misconceptions**
-
-### **A. Monoliths Run on a Single Machine**
-
-This is incorrect.
-
-A monolithic application can run on multiple machines or multiple instances.
-
-For example, you can deploy the same monolithic backend on five servers behind a load balancer.
-
-It's still a monolith because the application is developed and deployed as one unit.
-
-### **B. Microservices Always Run on Tiny Machines**
-
-Also incorrect.
-
-Microservices don't mean every service must run on a small machine.
-
-A Payment Service might require more resources than the Notification Service.
-
-You can allocate resources according to each service's requirements.
-
-The main difference is independent services, not machine size.
-
-# **6. Monolith to Microservice Conversion Strategy**
-
-Suppose your e-commerce application started as a monolith.
-
-Over time:
-
-- The application became very large.
-- Multiple development teams started working on it.
-- Deployments became difficult.
-- Some modules started receiving significantly more traffic.
-
-You decide to move towards microservices.
-
-But should you rewrite the entire application from scratch?
-
-Generally, no.
-
-A safer approach is gradual migration.
-
-### **A. Migration Process Overview**
-
-Instead of converting everything at once, you gradually extract individual modules from the monolith and turn them into independent services.
-
-For example:
-
-Initially:
-
-[Monolithic vs. Microservices Architectures](https://images.openai.com/static-rsc-4/oxt940Uy2PRomOqPnz9pD4W-ytujEGhd-ZbX4sc6-FH2m64LhxgCeVEvZBCd5hyZ6U5GKId_gfqITKGvCh6StXjiMRRWDYiFEdjGZxrqkiIfh4AuLWXnhP4iZVo6qbQbBFVeCnRnBpLBaxIaeZOHZlB2PKspMUarzBXlSsxtKSI?purpose=inline)
-
-After migration:
-
-[How to Innovate With Microservices (Part 3) | Insurance Thought Leadership](https://images.openai.com/static-rsc-4/SOYnY3NMvFssKl9oj1WGNAF1IUagtqteHulCtClLLa_3hd3nFjmkVYZlQiypLJ38H6g26jvywADVgCqJhjnD7dhMK-MFF_cFeKG4OU9aPzdXUk_jMlLhn1TCGzCJsvZtvNXSr84I9P5MFmWkQdvC7e4paEE_8lxVex2IMcMpvIM?purpose=inline)
-
-You might first extract the Notification module, then Payment, then Product, and so on.
-
-The old monolith continues handling the remaining functionality.
-
-### **B. Key Migration Principles**
-
-Some important principles:
-
-1. Don't migrate everything at once. Gradually extract services.
-2. Identify modules that genuinely benefit from independent deployment or scaling.
-3. Maintain communication between old and new systems.
-4. Avoid breaking existing functionality.
-5. Monitor the new services carefully.
-6. Have a rollback strategy if something goes wrong.
-
-Remember: Microservices aren't automatically better than monoliths. They introduce additional complexity, including network communication, monitoring and distributed data management.
-
-# **7. Step-by-Step Conversion Framework**
-
-Let's understand how an actual migration might happen.
-
-### **Step 1. Understand Your Monolith**
-
-Before breaking your application into services, understand its existing structure.
-
-Identify:
-
-- What modules exist?
-- Which modules depend on each other?
-- Which modules share database tables?
-- Which modules receive the most traffic?
-
-For example, understand how your Order module interacts with Payment and Product modules.
-
-You cannot safely separate modules without understanding their dependencies.
-
-### **Step 2. Identify High-Impact Areas**
-
-Don't randomly select modules for migration.
-
-Identify modules that would benefit the most from becoming independent services.
-
-For example:
-
-Suppose your Product module receives very high traffic compared to other modules.
-
-Extracting it might allow you to scale it independently.
-
-Similarly, if your Notification module needs frequent updates, extracting it might allow independent deployment.
-
-### **Step 3. Build API Contracts and Set Up Communication**
-
-Now you've extracted a service.
-
-But how will the old monolith and new service communicate?
-
-Through APIs or messaging systems.
-
-An API contract defines how two services communicate.
-
-For example:
-
-The Order Service needs product information.
-
-You define:
-
-- What endpoint is available?
+- Which endpoint is available?
 - What data should be sent?
 - What response will be returned?
-- What happens when an error occurs?
+- What happens if something fails?
 
-You can use:
+Common communication methods include REST (HTTP requests), gRPC (efficient service-to-service communication) and message queues (asynchronous communication).
 
-- REST APIs: Direct HTTP communication.
-- gRPC: High-performance service-to-service communication.
-- Message Queues: Asynchronous communication through messages.
+### **B. Canary Deployment**
 
-The important thing is that services follow agreed communication rules.
-
-### **Step 4. Module-by-Module Migration**
-
-Now gradually move functionality from the monolith into independent services.
-
-For example:
-
-1. Extract Notification Service.
-2. Extract Payment Service.
-3. Extract Product Service.
-4. Extract Order Service.
-
-After extracting a module, redirect the relevant requests to the new service.
-
-Continue until the desired parts of the monolith have been migrated.
-
-### **Step 5. Monitoring and Observability**
-
-Here's a problem.
-
-In a monolith, if something goes wrong, you generally investigate one application.
-
-But in microservices, a single user request might travel through five different services.
-
-For example:
-
-User → API Gateway → Order Service → Payment Service → Notification Service.
-
-Suppose the payment process fails.
-
-How will you identify which service caused the problem?
-
-This is where observability becomes important.
-
-It involves three major concepts:
-
-- Logs: Records of what happened inside a service.
-- Metrics: Numerical measurements such as CPU usage, request count and error rate.
-- Traces: Help track a request as it travels across multiple services.
-
-Tools such as Prometheus, Grafana and Jaeger help with monitoring and observability.
-
-### **Step 6. Scaling and Optimization**
-
-Once services are independent, you can optimize them separately.
-
-For example:
-
-- Product Service receives heavy traffic → Add more instances.
-- Notification Service receives less traffic → Keep fewer instances.
-- Payment Service needs better reliability → Improve its redundancy and monitoring.
-
-You can also introduce caching, load balancing and other optimizations where necessary.
-
-# **8. Traffic and Transaction Management**
-
-These are important concepts in real-world microservices architecture.
-
-They solve problems related to deployment, gradual migration and communication between distributed services.
-
-### **A. Canary Deployment**
-
-Problem:
-
-Suppose you've developed a new version of the Payment Service.
-
-You don't know whether it will work correctly in production.
-
-Deploying it to all users immediately is risky.
+Problem: Suppose you develop a new version of Payment Service. Deploying it to everyone immediately is risky because it might contain bugs.
 
 Solution: Canary Deployment.
 
-You release the new version to a small percentage of users first.
+You initially send a small percentage of traffic to the new version.
 
 For example:
 
-**Canary deployment example**
+- Old version (V1): 95% traffic.
+- New version (V2): 5% traffic.
 
-Old version (V1)
+You monitor errors and performance. If everything works correctly, gradually increase traffic to V2. If something goes wrong, redirect traffic back to V1.
 
-# **95%**
+This reduces the risk of releasing a faulty version.
 
-New version (V2)
+### **C. Strangler Pattern**
 
-# **5%**
+Problem: Completely replacing a large monolith at once is risky.
 
-Illustrative traffic distribution
+Solution: Gradually replace its functionality with independent services.
 
-You monitor the new version.
+For example, initially all product requests go to the monolith. You create a new Product Service and redirect product-related requests to it. Other requests continue going to the monolith.
 
-If everything works correctly, gradually increase traffic to V2.
-
-If something goes wrong, redirect traffic back to V1.
-
-This reduces the risk of deploying new versions.
-
-### **B. Strangler Design Pattern**
-
-Problem:
-
-You have a huge monolithic application, and you want to migrate it to microservices.
-
-Completely replacing it at once is risky.
-
-Solution: Strangler Pattern.
-
-You gradually replace individual functionalities of the monolith with new services.
-
-For example:
-
-Initially, all product requests go to the monolith.
-
-You create a new Product Service.
-
-Now, you redirect product-related requests to the new Product Service while other requests continue going to the monolith.
-
-Gradually, you migrate more modules until the old monolith is no longer needed.
-
-[How to Modernize Legacy Systems Without Breaking Them- Using the Strangler Fig Pattern | by Kalyani Dagde | Javarevisited | Medium](https://images.openai.com/static-rsc-4/04p1iH72RPuOXMb1nmBp9fXka_OGA1ctlH9d_bKtFYDnY7_GaDOhKPZDhG2VvVMB4-HfI5YOHsLUAyex9mpltr1QL6NG79AAienNzEH8wvzCWEFjP2mPzk-D1PEbtzW_2DGHvx2i8KO6bO_pdDpymCsffbn39qnSuc3mPsepqNg?purpose=inline)
-
-[medium.com](https://medium.com/javarevisited/how-to-modernize-legacy-systems-without-breaking-them-using-the-strangler-fig-pattern-68c68a790628?utm_source=chatgpt.com)
+You repeat this process until the required functionality has been migrated and the old monolith can eventually be retired.
 
 Think of it as replacing an old building room by room instead of demolishing the entire building at once.
 
-### **C. Saga Design Pattern for Transactions**
+## **7. Saga Pattern: Managing Transactions Across Services**
 
-This is a particularly important concept.
+This is an important concept because microservices generally have separate databases.
 
-First, understand the problem.
-
-Suppose a user purchases a product.
-
-The process involves multiple services:
+Imagine a customer purchases a product. The process involves:
 
 1. Order Service creates an order.
-2. Payment Service processes the payment.
+2. Payment Service charges the customer.
 3. Inventory Service reduces the stock.
-4. Notification Service sends a confirmation.
+4. Notification Service sends confirmation.
 
-Now imagine payment succeeds, but the inventory update fails.
+Now suppose payment succeeds, but Inventory Service fails to update the stock.
 
-What happens?
+The customer has been charged, but the order cannot be fulfilled.
 
-The user has been charged, but the order cannot be fulfilled.
-
-In a traditional database transaction, you might use rollback to undo changes.
-
-But in microservices, each service has its own database. There is no simple single database transaction that can roll back all services together.
+In a traditional single-database transaction, we can use rollback to undo changes. But across multiple independent databases, there is no simple transaction that automatically rolls everything back.
 
 Solution: Saga Pattern.
 
-Saga breaks a large transaction into smaller local transactions.
-
-Each service completes its own transaction.
-
-If a later step fails, previously completed steps can be compensated through corresponding actions.
+Saga divides a large business transaction into smaller local transactions. If a later step fails, previously completed steps can be reversed through compensating actions.
 
 Example:
 
-**Successful flow**
+- Order Service → Create order.
+- Payment Service → Charge customer.
+- Inventory Service → Stock update fails.
+- Payment Service → Refund customer.
+- Order Service → Cancel order.
 
-1. Order Service → Create order.
-2. Payment Service → Charge payment.
-3. Inventory Service → Reduce stock.
-4. Order Service → Confirm order.
+The compensating actions reverse the business effects rather than literally deleting transaction history.
 
-**If inventory update fails**
+Two ways to implement Saga:
 
-1. Payment was already successful.
-2. Compensating action → Refund payment.
-3. Compensating action → Cancel order.
+- Choreography: Services communicate through events. Each service reacts to events and performs its own work.
+- Orchestration: A central coordinator tells different services which step to perform.
 
-System returns to a consistent business state
+## **8. Outbox Pattern: Reliable Event Publishing**
 
-These compensating actions don't literally erase history. They perform new transactions that reverse the business effect.
+Problem: Suppose Order Service creates an order and needs to publish an `OrderCreated` event so Notification Service can send a confirmation.
 
-Two common ways to implement Saga are:
+But imagine the order is saved successfully in the database and the application crashes before publishing the event.
 
-- Choreography: Services coordinate by publishing and reacting to events.
-- Orchestration: A central coordinator tells services which step to perform.
-
-### **D. Outbox Pattern for Data Consistency**
-
-Problem:
-
-Suppose the Order Service creates an order in its database.
-
-After creating the order, it needs to publish an event saying:
-
-"Order Created".
-
-Another service, such as Notification Service, listens for this event.
-
-But imagine:
-
-1. The order is successfully saved in the database.
-2. The application crashes before publishing the event.
-
-Now the order exists, but other services never receive the notification.
-
-This creates inconsistency.
+Now the order exists, but Notification Service never receives the event.
 
 Solution: Outbox Pattern.
 
-Instead of saving the order and publishing the event as two unrelated operations, you save both the order and an event record in an Outbox table in the same database transaction.
+Instead of saving the order and publishing the event as two unrelated operations, we save both the order and an event record in an Outbox table within the same database transaction.
 
-[A Guide To Event-Driven Architectural Patterns](https://images.openai.com/static-rsc-4/SSw3SvjX59qd8gSrqKtC61C8GNZoYatybiGyTArbi2HBt1fWCNQbdWpD5UCHltXzJXzLxG8h5Pg2J1mK9X6QTMt-MKz0TangUmuV6oMT4fbrw5wAZyf3ZBt_9Vp14xyn4Irr91dxds6a5qxOgjrroEFT7VJJ_hdSHQt8jX9Ga7Q?purpose=inline)
+The process:
 
-[blog.bytebytego.com](https://blog.bytebytego.com/p/a-guide-to-event-driven-architectural?utm_source=chatgpt.com)
-
-A separate process (Outbox Publisher/Relay) reads pending events from the Outbox table and publishes them to a message broker.
-
-For example:
-
-1. Save order in the database.
-2. Save `OrderCreated` event in the Outbox table.
-3. Both operations succeed or fail together.
-4. Background publisher reads the Outbox event.
-5. Publishes it to a message broker.
+1. Create an order.
+2. Save an `OrderCreated` event in the Outbox table.
+3. Both database operations succeed or fail together.
+4. A background publisher reads pending events from the Outbox table.
+5. It publishes them to a message broker.
 6. Notification Service receives the event.
 
-Even if the application crashes after saving the order, the event remains in the Outbox table and can be published later.
+Even if the application crashes after saving the order, the event remains stored and can be published later.
 
-Important: Events might be published more than once, so consumers should ideally be idempotent (processing the same event multiple times shouldn't create duplicate effects).
+Important: Events can sometimes be published more than once. Therefore, consumers should be idempotent, meaning processing the same event multiple times should not create duplicate effects.
 
-# **9. Quick Revision**
+## **9. Observability: Monitoring Microservices**
 
-Here is what you should remember from this entire topic.
+In a monolith, investigating a problem generally involves looking at one application.
 
-| Concept                 | What it means                                                              |
-| ----------------------- | -------------------------------------------------------------------------- |
-| Monolith                | Entire backend developed and deployed as one application.                  |
-| Single Codebase         | All modules exist in one project.                                          |
-| Single Entry Point      | One main application entry point.                                          |
-| Tightly Coupled         | Modules depend heavily on each other's implementation.                     |
-| Single Point of Failure | One failure can affect the entire application.                             |
-| Deployment Bottleneck   | Small changes may require deploying the entire application.                |
-| Individual Scaling      | Difficult to scale only one module independently.                          |
-| Microservices           | Application divided into independent services.                             |
-| Loose Coupling          | Services communicate through defined interfaces.                           |
-| Independent Deployment  | Each service can be deployed separately.                                   |
-| Database per Service    | Each service owns and manages its data.                                    |
-| Canary Deployment       | Release a new version to a small percentage of traffic first.              |
-| Strangler Pattern       | Gradually replace a monolith with microservices.                           |
-| Saga Pattern            | Manage distributed transactions using local and compensating transactions. |
-| Outbox Pattern          | Reliably publish events associated with database transactions.             |
-| Observability           | Understand system behaviour through logs, metrics and traces.              |
+But in microservices, a single request might travel through multiple services:
 
-## **What I want you to understand overall**
+User → API Gateway → Order Service → Payment Service → Notification Service.
 
-These concepts are connected:
+Suppose payment fails. How do you identify where the problem occurred?
 
-- Monolith vs Microservices → How do we structure our backend?
-- Migration Strategy → How do we move from one architecture to another?
-- API Contracts → How do different services communicate?
+This is where observability helps us understand what's happening inside the system.
+
+It has three major components:
+
+- Logs: Records of what happened inside a service.
+- Metrics: Numerical measurements such as CPU usage, request count and error rate.
+- Traces: Track a request as it travels across multiple services, helping identify where delays or failures occurred.
+
+Tools such as Prometheus, Grafana and Jaeger help with monitoring and observability.
+
+## **10. Quick Revision**
+
+| Concept              | Meaning                                                                        |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Monolith             | Entire backend deployed as one application.                                    |
+| Microservices        | Backend divided into independent services.                                     |
+| Tight Coupling       | Modules depend heavily on each other's implementation.                         |
+| Loose Coupling       | Services communicate through defined interfaces.                               |
+| Database per Service | Each service owns its data.                                                    |
+| API Contract         | Rules defining communication between services.                                 |
+| Canary Deployment    | Release a new version to a small percentage of traffic first.                  |
+| Strangler Pattern    | Gradually replace a monolith with microservices.                               |
+| Saga Pattern         | Manage transactions across services using local and compensating transactions. |
+| Outbox Pattern       | Reliably publish events associated with database transactions.                 |
+| Observability        | Understand system behaviour using logs, metrics and traces.                    |
+
+The overall idea is simple:
+
+- Monolith vs Microservices → How should we structure our backend?
+- Migration → How do we gradually move from one architecture to another?
+- API Contracts → How do services communicate?
 - Canary Deployment → How do we safely release new versions?
-- Strangler Pattern → How do we gradually replace an existing monolith?
-- Saga Pattern → How do we manage transactions across services?
-- Outbox Pattern → How do we reliably publish events?
+- Strangler Pattern → How do we replace an existing monolith?
+- Saga Pattern → How do we manage transactions across multiple databases?
+- Outbox Pattern → How do we ensure important events are not lost?
+- Observability → How do we identify problems across multiple services?
 
+One final thing to remember: Microservices are not automatically better than monoliths. They introduce network failures, deployment complexity, monitoring requirements and distributed transaction problems. For smaller applications, a well-structured monolith is often the better starting point.

@@ -511,24 +511,3 @@ TLS protects communication through:
 - Integrity.
 
 Example: HTTPS protects communication between your browser and a website.
-
-# **Quick Revision**
-
-| Concept         | One-line meaning                                  |
-| --------------- | ------------------------------------------------- |
-| Protocol        | Rules for communication                           |
-| IPv4            | 32-bit addressing                                 |
-| IPv6            | 128-bit addressing                                |
-| NAT             | Translates private/public IP and port information |
-| Router          | Forwards packets to next hop                      |
-| TCP             | Reliable, ordered delivery                        |
-| UDP             | Connectionless transport                          |
-| 3-way handshake | Establishes TCP connection                        |
-| Sequence number | Tracks byte positions                             |
-| ACK             | Acknowledges received bytes                       |
-| HTTP            | Request-response protocol                         |
-| HTTPS           | HTTP secured using TLS                            |
-| TLS             | Encryption and authentication                     |
-| WebSocket       | Bidirectional communication                       |
-| Client-Server   | Centralized architecture                          |
-| P2P             | Peers share resources                             |
