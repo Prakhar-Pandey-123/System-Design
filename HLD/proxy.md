@@ -1,602 +1,291 @@
-# **1. Introduction to Proxy Servers (Forward Proxy)**
+# **Proxy Servers, Reverse Proxy, Load Balancing and VPN**
 
-Imagine you are using your laptop to access YouTube.
+## **1. Introduction to Proxy Servers (Forward Proxy)**
+Suppose you are using your laptop to access YouTube. Normally, your laptop directly sends a request to YouTube's server.
 
-Normally, your laptop directly sends a request to YouTube's server.
+But imagine a company with 500 employees that wants to control which websites employees can access. It can introduce a forward proxy between employees and the internet.
 
-### Without a proxy
+A forward proxy acts as a middleman between clients and the internet. Instead of communicating directly with websites, clients send their requests through the proxy.
 
-**Your Laptop**
+## **2. Definition and Working of a Proxy Server**
 
-Direct request
-
-**YouTube Server**
-
-But suppose your organization wants to control which websites employees can access.
-
-It can introduce a forward proxy between employees and the internet.
-
-Now the communication becomes:
-
-### With a forward proxy
-
-**Your Laptop**
-
-**Forward Proxy**
-
-Checks and forwards requests
-
-**YouTube Server**
-
-The forward proxy receives requests from clients and forwards them to the internet on their behalf.
-
-In simple words, it acts as a middleman for clients.
-
-# **2. Definition and Working of Proxy Servers**
-
-A proxy server is an intermediary server that receives requests from clients, processes them according to its configuration, and forwards them to the destination server.
+A proxy server is an intermediary server that receives requests from clients, processes them according to predefined rules, and forwards them to the destination server.
 
 Let's understand its working:
 
-Suppose you want to access `youtube.com`.
-
 1. Your browser sends a request to the forward proxy.
-2. The proxy checks whether YouTube is allowed.
-3. If allowed, the proxy forwards the request to YouTube's server.
-4. YouTube processes the request and sends the response back to the proxy.
+2. The proxy checks whether the requested website is allowed.
+3. If allowed, it forwards the request to the website's server.
+4. The website processes the request and sends the response to the proxy.
 5. The proxy forwards the response to your browser.
 
-So, the communication happens through the proxy rather than directly between your browser and YouTube.
+Therefore, communication happens through the proxy instead of directly between your browser and the destination server.
 
-# **3. IP Anonymity for Clients**
-
-First, understand what an IP address is.
+## **3. IP Anonymity for Clients**
 
 An IP address is a network address used to identify and communicate with a device over a network.
 
-Suppose your public IP address is `101.20.30.40`.
+When you directly visit a website, it can generally see your public IP address.
 
-When you directly visit a website, that website can generally see your public IP address.
+A forward proxy hides your original IP address from the destination website. When your request passes through the proxy, the website generally sees the proxy's IP address instead of your IP address.
 
-Now introduce a forward proxy.
-
-Your request goes through the proxy, and the proxy makes the request to the destination server.
-
-The destination website generally sees the proxy's IP address instead of your original public IP address.
-
-### **IP visibility**
-
-**Without proxy**
-
-Client IP
-
-101.20.30.40
-
-Website sees
-
-101.20.30.40
-
-**With proxy**
-
-Client IP
-
-101.20.30.40
-
-Website sees
-
-80.50.60.70
-
-Proxy IP
-
-Why is this useful?
+Benefits:
 
 - Privacy: Websites don't directly see your original IP.
-- Restrictions: You can access some region-restricted resources through a proxy in another region.
-- Security: Your original network address is not directly exposed to the destination website.
+- Access restrictions: A proxy in another region can help access certain region-restricted resources.
+- Security: Your original network address is not directly exposed to destination websites.
 
-One important point: IP anonymity doesn't mean complete anonymity. Websites can still identify users through cookies, browser fingerprints, accounts, and other information.
+Remember, hiding your IP doesn't mean complete anonymity. Websites can still identify you through cookies, accounts and browser fingerprints.
 
-# **4. Access Control**
+## **4. Access Control**
 
-Problem:
+Suppose a company doesn't want its employees to access social media or gambling websites during working hours.
 
-Suppose a company has 500 employees. The company doesn't want employees to access certain websites, such as social media or gambling websites, during working hours.
+It can configure a forward proxy to control internet access.
 
-How can it control this?
-
-It can configure a forward proxy.
-
-The proxy checks every outgoing request against predefined rules.
+Whenever an employee requests a website, the proxy checks its predefined rules.
 
 For example:
 
-| Website                 | Proxy decision |
-| ----------------------- | -------------- |
-| Google                  | Allowed        |
-| YouTube                 | Allowed        |
-| Facebook                | Blocked        |
-| Gambling websites       | Blocked        |
-| Internal company portal | Allowed        |
+- Google: Allowed.
+- YouTube: Allowed.
+- Facebook: Blocked.
+- Gambling websites: Blocked.
+- Company portal: Allowed.
 
-When an employee requests Facebook:
+Access control can be based on user identity, IP address, website category, time of access and company policies.
 
-1. Request reaches the proxy.
-2. Proxy checks its access-control rules.
-3. Facebook is blocked.
-4. The proxy rejects the request instead of forwarding it.
+Therefore, a forward proxy acts as a centralized gatekeeper that controls which websites employees can access.
 
-Access control can also be based on:
+## **5. Request Grouping**
 
-- User identity.
-- IP address.
-- Website category.
-- Time of access.
-- Organization policies.
+Suppose an organization has 1,000 employees accessing different websites and generating thousands of requests.
 
-So, a forward proxy can act as a centralized gatekeeper for internet access.
+Without a centralized proxy, every employee's device communicates independently with external servers.
 
-# **5. Request Grouping**
+With a forward proxy, all these requests pass through a common intermediary.
 
-Suppose an organization has 1,000 employees.
+This provides several benefits:
 
-All employees are accessing different websites and sending thousands of requests.
-
-Without a centralized proxy, each employee's device independently communicates with external servers.
-
-With a forward proxy, all these requests pass through a centralized intermediary.
-
-[What Is a Proxy Server? \[Definition & Explanation\] - Palo Alto Networks](https://images.openai.com/static-rsc-4/INV2DAsCaC6f6_or3W69V4y1e67WTnkGP0NpUMzajEj2FHsedyZlOyRMv7TufncpzV50RS9fPUoZM5pY-G1R3iIK97frM52GM_50iZY6ksyShRh9Omkwdf98w4-hKB9RRSvXedOyfwSe2Og6thGPn8u1BDpHRLDkK7Gw2klzGGI?purpose=inline)
-
-[paloaltonetworks.com.au](https://www.paloaltonetworks.com.au/cyberpedia/what-is-a-proxy-server?utm_source=chatgpt.com)
-
-The proxy can centrally manage and process requests coming from multiple clients.
-
-For example:
-
-- It can apply the same access-control rules to all employees.
+- The company can apply the same access-control rules to everyone.
 - It can maintain centralized logs.
-- It can reuse existing connections where supported.
-- It can handle caching for multiple users.
+- It can manage and process requests from multiple users.
+- It can reuse connections and cache content where supported.
 
-Important: Request grouping here means bringing requests from multiple clients through a common intermediary. It doesn't necessarily mean combining multiple HTTP requests into one request.
+Remember, request grouping means routing requests through a common intermediary. It doesn't mean combining multiple HTTP requests into one request.
 
-# **6. Caching (Proxy Server)**
+## **6. Caching in Proxy Servers**
 
-This is one of the most useful features of a proxy server.
+Caching means temporarily storing frequently requested content so that it can be reused instead of downloading it repeatedly.
 
-Problem:
+Suppose 100 employees visit the same website and request the same image.
 
-Suppose 100 employees in a company visit the same website and request the same image.
+Without caching, the original server has to send that image 100 times.
 
-Without caching:
+With proxy caching:
 
-- All 100 requests reach the destination server.
-- The destination server processes and sends the same image 100 times.
-- This consumes bandwidth and server resources.
-
-Solution: Proxy caching.
-
-The proxy can store a copy of the requested content.
-
-### **How proxy caching works**
-
-1. **First employee requests an image**
-
-   Proxy doesn't have the image, so it requests it from the original server.
-2. **Proxy receives the image**
-
-   It stores a cached copy if caching is permitted.
-3. **Second employee requests the same image**
-
-   Proxy checks its cache and finds the image.
-4. **Proxy returns the cached image**
-
-   No need to fetch the same content from the original server again.
+1. The first employee requests an image.
+2. The proxy doesn't have it, so it fetches it from the original server.
+3. The proxy stores a copy of the image if caching is permitted.
+4. The second employee requests the same image.
+5. The proxy finds it in its cache and directly returns it.
 
 Benefits:
 
 - Reduces bandwidth consumption.
-- Reduces repeated requests to destination servers.
+- Reduces repeated requests to original servers.
 - Improves response time.
-- Reduces the load on original servers.
+- Reduces server load.
 
-However, not all content can or should be cached. For example, private account information and frequently changing data need special handling.
+However, private information and frequently changing content need special handling and should not be cached carelessly.
 
-# **7. Definition and Working of Reverse Proxy**
+## **7. Definition and Working of Reverse Proxy**
 
-Now let's understand the second type of proxy.
+Now imagine you are building an application like Amazon.
 
-Imagine you build an application like Amazon.
+Your application has multiple backend services:
 
-Your application has:
+- Product Service
+- User Service
+- Order Service
+- Payment Service
 
-- Frontend server.
-- Product service.
-- User service.
-- Order service.
-- Payment service.
+If millions of users access your application, exposing every backend server directly to the internet creates security and management problems.
 
-Now suppose millions of users are accessing your application.
+The solution is a reverse proxy.
 
-Would you expose all your backend servers directly to the internet?
+A reverse proxy sits in front of backend servers and receives incoming requests on their behalf.
 
-That creates security and management problems.
+Working:
 
-Instead, you introduce a reverse proxy.
+1. A user sends a request to your application.
+2. The request reaches the reverse proxy.
+3. The reverse proxy examines the request.
+4. It decides which backend service should handle it.
+5. It forwards the request to that service.
+6. The backend processes the request and sends the response through the reverse proxy.
 
-A reverse proxy sits in front of your backend servers and receives incoming requests on their behalf.
+Therefore, users communicate with the reverse proxy instead of directly communicating with individual backend servers.
 
-### Reverse proxy architecture
+## **8. Forward Proxy vs Reverse Proxy**
 
-**Internet / Users**
+This is the most important difference between them.
 
-**Reverse Proxy**
+| Forward Proxy                    | Reverse Proxy                              |
+| -------------------------------- | ------------------------------------------ |
+| Sits in front of clients.        | Sits in front of servers.                  |
+| Represents clients.              | Represents backend servers.                |
+| Controls outgoing requests.      | Manages incoming requests.                 |
+| Hides client IP from websites.   | Hides backend server details from clients. |
+| Example: Company internet proxy. | Example: Application entry point.          |
 
-Single entry point for incoming requests
+Remember:
 
-Product Service
+- Forward Proxy: Client → Proxy → Internet.
+- Reverse Proxy: Internet → Proxy → Backend Servers.
 
-User Service
+## **9. IP Anonymity for Servers**
 
-Order Service
+Just like a forward proxy hides the client's IP address, a reverse proxy helps hide backend servers' IP addresses.
 
-How does it work?
+Suppose your application has three backend servers. You don't want external users to know their individual IP addresses.
 
-1. User sends a request to your application.
-2. Request reaches the reverse proxy.
-3. Reverse proxy checks the request.
-4. It decides which backend server should handle the request.
-5. It forwards the request to that server.
-6. Backend server processes it and returns the response through the reverse proxy.
+You put a reverse proxy in front of them.
 
-The important thing is that clients communicate with the reverse proxy, not directly with your individual backend servers.
-
-# **8. Reverse Proxy vs. Forward Proxy (Direction of Communication)**
-
-This is the most important difference between the two.
-
-| Forward Proxy                            | Reverse Proxy                             |
-| ---------------------------------------- | ----------------------------------------- |
-| Sits in front of clients                 | Sits in front of servers                  |
-| Represents clients                       | Represents servers                        |
-| Controls outgoing requests               | Manages incoming requests                 |
-| Hides client IP from destination servers | Hides backend server details from clients |
-| Example: Company internet proxy          | Example: Amazon's application entry point |
-
-Remember it this way:
-
-- Forward proxy: Client → Proxy → Internet.
-- Reverse proxy: Internet → Proxy → Backend servers.
-
-# **9. IP Anonymity for Servers**
-
-We understood how a forward proxy hides the client's IP address.
-
-Now, a reverse proxy can hide the backend servers' IP addresses.
-
-Problem:
-
-Suppose your application has three backend servers:
-
-- Server A: 10.0.0.1
-- Server B: 10.0.0.2
-- Server C: 10.0.0.3
-
-You don't want external users to know the individual addresses of these servers.
-
-Solution:
-
-Put a reverse proxy in front of them.
-
-Now users communicate with the reverse proxy's public IP address.
-
-The reverse proxy communicates with the backend servers using their internal addresses.
-
-### **Server IP visibility**
-
-**User**
-
-**Reverse Proxy**
-
-Public IP
-
-Private network
-
-10.0.0.1
-
-10.0.0.2
-
-10.0.0.3
+Now users communicate with the reverse proxy's public IP address, while the reverse proxy communicates with backend servers using their internal IP addresses.
 
 Benefits:
 
 - Backend infrastructure is less exposed.
 - Attackers have fewer direct entry points.
-- Backend servers can be kept on private networks.
+- Backend servers can remain on private networks.
 - Internal architecture is not directly revealed to users.
 
-Note: A reverse proxy doesn't guarantee that backend IPs are impossible to discover. Proper network configuration is also required.
+However, proper network configuration is also necessary. A reverse proxy alone cannot guarantee complete IP secrecy.
 
-# **10. Load Balancing with Reverse Proxy**
+## **10. Load Balancing with Reverse Proxy**
 
-Problem:
+Suppose your application receives one lakh requests per minute, but you have only one backend server.
 
-Suppose your application receives 1 lakh requests per minute.
+That server may become overloaded because it has to handle every request.
 
-You have only one backend server.
+The solution is to run multiple instances of your backend application.
 
-All requests go to that server, which may become overloaded.
+For example, Server A, Server B and Server C.
 
-What can you do?
+A reverse proxy can distribute incoming requests among these servers. This process is called load balancing.
 
-You can run multiple instances of your backend application.
-
-For example:
-
-- Server A
-- Server B
-- Server C
-
-Now, the reverse proxy can distribute incoming requests among these servers.
-
-This is called load balancing.
-
-### **Load balancing through reverse proxy**
-
-**Incoming requests**
-
-**Reverse Proxy**
-
-Load balancing
-
-Server A
-
-Request
-
-Server B
-
-Request
-
-Server C
-
-Request
-
-The reverse proxy can distribute requests using different algorithms:
+Common load-balancing algorithms:
 
 - Round Robin: Sends requests to servers one by one in a cycle.
-- Least Connections: Sends a request to the server currently handling the fewest active connections.
+- Least Connections: Sends requests to the server currently handling the fewest active connections.
 - Weighted Round Robin: Sends more requests to powerful servers and fewer to weaker servers.
 
 Benefits:
 
 - Prevents one server from becoming overloaded.
 - Improves application performance.
-- Allows horizontal scaling.
-- Can improve availability by avoiding unhealthy servers.
+- Supports horizontal scaling.
+- Improves availability by avoiding unhealthy servers.
 
-# **11. Protecting Against DoS/DDoS Attacks**
+## **11. Protection Against DoS and DDoS Attacks**
 
-First, understand the problem.
+Suppose your application normally receives 10,000 requests per minute. Suddenly, an attacker sends millions of requests, overloading your servers and preventing genuine users from accessing the application.
 
-Suppose your application normally receives 10,000 requests per minute.
+This is called a DoS (Denial of Service) attack.
 
-Suddenly, an attacker sends millions of requests to your application.
+When such an attack comes from multiple distributed devices or systems, it is called a DDoS (Distributed Denial of Service) attack.
 
-Your servers become overloaded, and genuine users cannot access your application.
-
-This is a DoS (Denial of Service) attack.
-
-When the attack comes from multiple distributed devices or systems, it is called a DDoS (Distributed Denial of Service) attack.
-
-How does a reverse proxy help?
-
-Since all incoming requests pass through the reverse proxy, it can act as the first layer of defense.
+A reverse proxy acts as the first layer of defense because incoming requests pass through it.
 
 It can:
 
-1. Identify suspicious traffic patterns.
-2. Apply rate limiting (restrict requests from an IP or client).
-3. Block known malicious IP addresses.
-4. Reject malformed or unwanted requests.
-5. Filter certain types of malicious traffic.
+- Identify suspicious traffic patterns.
+- Apply rate limiting to restrict excessive requests.
+- Block known malicious IP addresses.
+- Reject malformed or unwanted requests.
+- Filter certain types of malicious traffic.
 
-For example:
+For example, if an IP sends 10,000 requests in one minute while the configured limit is 100, the reverse proxy can start rejecting its requests.
 
-Suppose a single IP address sends 10,000 requests in one minute, whereas your normal configuration allows only 100 requests per minute.
+However, a reverse proxy alone cannot stop every DDoS attack. Large applications also use specialized DDoS protection services, CDNs and network-level filtering.
 
-The reverse proxy can start rejecting or limiting requests from that IP.
+## **12. Proxy vs VPN**
 
-Important: A reverse proxy alone cannot stop every DDoS attack, especially massive network-level attacks. Large applications generally use specialized DDoS protection services, CDNs, and network-level filtering as well.
+Both proxy servers and VPNs can hide your original IP address from destination websites, but they work differently.
 
-# **12. Proxy vs. VPN (Encrypted Data Transfer vs. IP Masking)**
+A proxy generally routes traffic from a particular application through an intermediary server. It can hide your IP, but it doesn't inherently encrypt all communication.
 
-Both proxy servers and VPNs can hide your original public IP address from destination websites, but they work differently.
+A VPN (Virtual Private Network) creates an encrypted tunnel between your device and the VPN server. It typically routes traffic from multiple applications through this tunnel.
 
-First, understand the problem.
+| Feature           | Proxy                             | VPN                                   |
+| ----------------- | --------------------------------- | ------------------------------------- |
+| Hides original IP | Yes, generally                    | Yes                                   |
+| Encrypts traffic  | Not inherently                    | Yes, between device and VPN server    |
+| Scope             | Often application-specific        | Usually device/network-wide           |
+| Main purpose      | Routing, filtering and IP masking | Privacy and secure network connection |
 
-Suppose you are connected to public Wi-Fi at a railway station.
+Remember, proxies can also support encryption, such as HTTPS or encrypted tunnels. However, encryption is a core feature of VPNs.
 
-You want privacy while accessing the internet.
+## **13. Reverse Proxy vs Load Balancer**
 
-A proxy and a VPN offer different ways of routing your traffic.
+These two components have different primary responsibilities, but they can also work together.
 
-### **Proxy vs VPN**
+A reverse proxy receives incoming requests on behalf of backend servers.
 
-**Proxy**
+A load balancer distributes incoming requests across multiple instances of a backend service.
 
-**Your Device**
+Suppose you are building an e-commerce application with:
 
-**Proxy Server**
+- Product Service: 3 instances.
+- User Service: 2 instances.
+- Order Service: 4 instances.
 
-**Website**
-
-Usually configured for particular applications or traffic. It can hide your IP from the destination, but doesn't inherently encrypt all communication.
-
-**VPN**
-
-**Your Device**
-
-Encrypted VPN Tunnel
-
-**VPN Server**
-
-**Website**
-
-Creates an encrypted tunnel between your device and the VPN server, typically routing traffic from multiple applications through it.
-
-Let's compare them:
-
-| Feature           | Proxy                          | VPN                                   |
-| ----------------- | ------------------------------ | ------------------------------------- |
-| Hides original IP | Yes, generally                 | Yes                                   |
-| Encrypts traffic  | Not inherently                 | Yes, between device and VPN server    |
-| Scope             | Often application-specific     | Usually device/network-wide           |
-| Main purpose      | Routing, filtering, IP masking | Privacy and secure network connection |
-| Performance       | Depends on proxy               | Depends on VPN                        |
-
-One important clarification:
-
-A proxy can also support encrypted connections, such as HTTPS or encrypted tunnels. The difference is that encryption is not an inherent feature of every proxy, whereas encryption is a core feature of a VPN.
-
-# **13. Reverse Proxy vs. Load Balancer (Need for Both in Large-Scale Systems)**
-
-This is an important system design concept.
-
-First, understand that these two components have different primary responsibilities.
-
-A reverse proxy is a server-side intermediary that receives requests on behalf of backend servers.
-
-A load balancer distributes incoming requests across multiple backend instances.
-
-But there is an interesting thing:
-
-A reverse proxy can itself perform load balancing.
-
-So, they are not necessarily two completely separate technologies.
-
-Let's understand with an example.
-
-Suppose you are building an e-commerce application.
-
-You have:
-
-- Product Service with 3 instances.
-- User Service with 2 instances.
-- Order Service with 4 instances.
-
-Your application needs to do two things:
+Your application needs to perform two tasks:
 
 1. Decide which service should receive the request.
-2. Decide which instance of that service should handle the request.
+2. Decide which instance of that service should handle it.
 
-This is where reverse proxy functionality and load balancing become useful.
+The reverse proxy routes the request to the correct service, while load-balancing functionality selects an appropriate instance.
 
-### **Combined architecture**
+For example, when a user requests `/products`, the reverse proxy identifies the Product Service and the load balancer selects one of its three instances.
 
-**Users**
+In small applications, a single reverse proxy such as Nginx can perform both responsibilities. In large applications, these responsibilities may be separated for better scalability and management.
 
-**Reverse Proxy / API Gateway**
+## **14. Necessity of Proxy and Reverse Proxy in Small vs Global Applications**
 
-Routes requests to appropriate services
+Do we always need a proxy or reverse proxy? No. It depends on the application's size and requirements.
 
-**Product**
+Small application:
 
-Load balancing
+Suppose you build a college management application with one frontend, one backend, one database and around 500 users.
 
-**User**
+You can directly deploy your application using platforms like Render or Vercel. You might not need to configure a separate reverse proxy because your hosting provider may already handle routing, TLS termination and proxying internally.
 
-Load balancing
+Large-scale global application:
 
-**Order**
+Now imagine building Amazon, which has millions of users, multiple backend services, thousands of server instances and high availability requirements.
 
-Load balancing
+Such applications need additional infrastructure components to manage traffic efficiently.
 
-Let's understand the responsibilities:
+Important components:
 
-| Component                   | Responsibility                                           |
-| --------------------------- | -------------------------------------------------------- |
-| Reverse Proxy / API Gateway | Receives requests and routes them to the correct service |
-| Load Balancer               | Distributes requests across instances of a service       |
+| Component        | Purpose                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| CDN              | Delivers static content from geographically closer locations.                            |
+| DNS              | Converts domain names into IP addresses and can direct users to suitable infrastructure. |
+| Load Balancer    | Distributes traffic across available server instances.                                   |
+| Reverse Proxy    | Acts as an intermediary for backend servers.                                             |
+| API Gateway      | Routes API requests and can handle authentication and rate limiting.                     |
+| Backend Services | Execute application business logic.                                                      |
+| Database         | Stores application data.                                                                 |
 
-For example:
-
-A user requests `/products`.
-
-1. Reverse proxy identifies that the request belongs to the Product Service.
-2. The load-balancing functionality selects one of the three Product Service instances.
-3. That instance processes the request.
-
-In a small application, a single reverse proxy can perform both responsibilities.
-
-In large applications, these responsibilities may be separated into different components for better scalability, flexibility, and management.
-
-Remember: You don't always need a separate reverse proxy and load balancer. A reverse proxy such as Nginx can perform load balancing itself.
-
-# **14. Necessity of Proxy/Reverse Proxy in Small vs. Global Applications**
-
-Do we always need a proxy or reverse proxy?
-
-No.
-
-It depends on the scale and requirements of the application.
-
-Let's compare two scenarios.
-
-### **Scenario 1: Small application**
-
-Suppose you have built a college management application.
-
-It has:
-
-- One frontend.
-- One backend.
-- One database.
-- Around 500 users.
-
-You can directly deploy your backend and frontend using platforms such as Render or Vercel.
-
-You might not need to configure a separate reverse proxy yourself because your hosting provider may already handle routing, TLS termination, or proxying internally.
-
-### **Scenario 2: Large-scale global application**
-
-Now suppose you are building Amazon.
-
-Your application has:
-
-- Millions of users.
-- Users from different countries.
-- Multiple backend services.
-- Thousands of server instances.
-- High availability requirements.
-- Heavy incoming traffic.
-
-Now reverse proxies and other infrastructure components become extremely useful.
-
-A typical architecture might look like this:
-
-[Complete Guide to Traffic Management in Microservices | by Farihashahid | Feb, 2026 | Medium](https://images.openai.com/static-rsc-4/N6e3IH8d63WPvKnwvE05y0JOnV5hmvBeJbo8ShSeL8AX7mJhPkIZBlrSXM9NfUsIl9x0O8JVQK6TUeX-cwCFWeATA4c41X_lpWSr3eBZP6O5ojnMolAUmh5Pk8TpLxMDQbKeaV3kop1BrqSZpgm2tV6zGwbceXKevL0ZnNfSZkg?purpose=inline)
-
-[medium.com](https://medium.com/%40farihashahid9415/complete-guide-to-traffic-management-in-microservices-e91a82720128?utm_source=chatgpt.com)
-
-Let's understand what each component contributes:
-
-| Component        | Purpose                                                                |
-| ---------------- | ---------------------------------------------------------------------- |
-| CDN              | Delivers static content from geographically closer locations           |
-| DNS              | Resolves domain names and can direct users to suitable infrastructure  |
-| Load Balancer    | Distributes traffic across available instances                         |
-| Reverse Proxy    | Acts as an intermediary for backend servers                            |
-| API Gateway      | Routes API requests and can handle authentication, rate limiting, etc. |
-| Backend Services | Execute business logic                                                 |
-| Database         | Stores application data                                                |
-
-Why do large applications need these components?
+Why are these components useful?
 
 - Scalability: Handle increasing numbers of users.
-- Availability: Continue serving users when some servers fail.
+- Availability: Continue serving users even when some servers fail.
 - Security: Protect backend infrastructure.
 - Performance: Reduce latency and distribute traffic.
-- Flexibility: Deploy and scale different services independently.
+- Flexibility: Allow different services to be deployed and scaled independently.
 
-The exact architecture depends on the application. Not every large application uses every component in the same way.
-
+The exact architecture depends on the application's requirements. Not every application needs all these components.
