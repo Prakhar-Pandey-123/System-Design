@@ -1,294 +1,173 @@
-## **Layer 7: Application Layer — Creates the request**
+# **OSI Model, TCP/IP and Network Communication**
 
-You open WhatsApp and type:
+## **1. OSI Model**
 
-"Hey Rahul, how are you?"
+The OSI (Open Systems Interconnection) model divides network communication into 7 layers. Each layer has a specific responsibility.
 
-You press Send.
+Let's understand it using a WhatsApp message: You send "Hey Rahul, how are you?"
 
-Your application needs to communicate with WhatsApp's server.
+### **Layer 7: Application Layer**
 
-It prepares the request containing information such as:
+Prepares the request that needs to be sent to the server.
+
+For example, WhatsApp needs to know:
 
 - Who is sending the message?
 - Who is receiving it?
 - What is the message?
 
-For a simplified HTTP example:
+HTTP is an example of an application layer protocol. WhatsApp uses its own messaging protocols.
 
-```
-POST /messages
+### **Layer 6: Presentation Layer**
 
-{
-  "receiver": "Rahul",
-  "message": "Hey Rahul, how are you?"
-}
-```
+Makes data understandable to computers.
 
-In simple words: This layer prepares the message and tells the server what action you want to perform.
+It handles:
 
-Note: Actual WhatsApp uses its own messaging protocols and end-to-end encryption, not simply this HTTP example.
+- Encoding: Converting text into bytes using formats like UTF-8.
+- Serialization: Converting data into formats like JSON.
+- Compression: Reducing data size.
+- Encryption: Protecting data from unauthorized reading.
 
-## **Layer 6: Presentation Layer — Makes data understandable**
+### **Layer 5: Session Layer**
 
-Problem: Computers need data in a standard format to understand and process it.
+Manages communication sessions between applications.
 
-This layer deals with:
+It establishes, maintains and terminates sessions. For example, when two applications continuously exchange messages.
 
-- Encoding: representing text as bytes, such as UTF-8.
-- Serialization: converting data into a format such as JSON.
-- Compression: reducing data size.
-- Encryption: protecting data.
+In real applications, these responsibilities are handled by different protocols and application logic.
 
-For example, your text is represented as bytes so computers can process and transmit it.
+### **Layer 4: Transport Layer**
 
-In simple words: This layer deals with how your message is represented and potentially protected.
+Responsible for delivering data between applications.
 
-## **Layer 5: Session Layer — Manages communication**
+It uses protocols like TCP and UDP. TCP provides reliable(do not loose any packet of data) and ordered delivery, while UDP provides delivery without these guarantees.
 
-Imagine you are continuously chatting with Rahul.
+It also uses port numbers to identify the destination application.
 
-Your application needs to manage the ongoing communication.
+### **Layer 3: Network Layer**
 
-This layer is responsible for session-related tasks, such as:
-
-- Establishing a session.
-- Maintaining communication context.
-- Managing and terminating sessions.
-
-In simple words: It deals with managing an ongoing communication session between applications.
-
-In real applications, these responsibilities are generally handled by multiple protocols and application logic rather than a separate Session Layer.
-
-## **Layer 4: Transport Layer — Makes delivery reliable**
-
-Now your message is ready to be transmitted.
-
-But what if data gets lost during transmission?
-
-What if different pieces of data arrive out of order?
-
-TCP helps solve these problems.
-
-It:
-
-- Breaks data into smaller segments.
-- Keeps track of their order.
-- Detects missing data.
-- Retransmits lost segments.
-- Uses port numbers to identify the destination application.
-
-For example, TCP helps ensure that the HTTP request reaches the server reliably.
-
-Important: TCP does not encrypt your message. TLS handles encryption in HTTPS connections.
-
-In simple words: This layer helps deliver data reliably and in the correct order.
-
-## **Layer 3: Network Layer — Finds the way to the server**
-
-Now your data needs to travel from your laptop to WhatsApp's server, which could be in another country.
-
-How will it reach there?
-
-This layer uses IP addresses.
-
+Responsible for moving packets between different networks using IP addresses.
+has IPv4 and IPv6 protocols
 For example:
 
-```
-Your laptop IP:  192.168.1.5
-Server IP:       203.0.113.10
-```
+Laptop → Home Router → ISP Router → Other Routers → Server
 
-Your IP packet contains the source and destination IP addresses.
+Each router checks the destination IP address and decides where to forward the packet next.
 
-Now comes the interesting part.
+### **Layer 2: Data Link Layer**
 
-Routers examine the destination IP and check their routing tables to decide where to forward the packet next.
+Responsible for transferring data between devices on the same network link using MAC addresses.
 
-```
-Laptop
-   |
-   v
-Home Router
-   |
-   v
-ISP Router
-   |
-   v
-Another Router
-   |
-   v
-WhatsApp Server
-```
+For example, your laptop sends data to your Wi-Fi router using its MAC address.
 
-Each router makes its own forwarding decision.
+Data is transferred in the form of frames. A new frame is created when data moves to the next network link.
 
-In simple words: This layer helps packets travel across different networks towards the destination.
+### **Layer 1: Physical Layer**
 
-## **Layer 2: Data Link Layer — Delivers data to the next device**
+Actually transmits bits (0s and 1s) through physical signals.
 
-Your laptop is connected to your home Wi-Fi router.
+Examples:
 
-But how does your laptop send data to that router?
+- Wi-Fi: Radio waves.
+- Ethernet: Electrical signals.
+- Fiber optic: Light signals.
 
-This layer uses MAC addresses.
+### **Quick revision**
 
-For example:
+| Layer           | Responsibility            |
+| --------------- | ------------------------- |
+| 7. Application  | Creates requests          |
+| 6. Presentation | Formats and protects data |
+| 5. Session      | Manages sessions          |
+| 4. Transport    | Handles data delivery     |
+| 3. Network      | IP addressing and routing |
+| 2. Data Link    | Local delivery using MAC  |
+| 1. Physical     | Transmits actual bits     |
 
-```
-Source MAC:      Laptop's MAC
-Destination MAC: Router's MAC
-```
+## **2. IPv4 and IPv6**
 
-Your laptop creates a frame and sends it to the router over Wi-Fi.
-
-When the packet reaches another router, a new frame is created for the next network link.
-
-In simple words: This layer handles delivery between devices on the same local network/link.
-
-## **Layer 1: Physical Layer — Actually sends the bits**
-
-Finally, how does the data physically travel?
-
-Computers work with 0s and 1s.
-
-The Physical Layer transmits these bits using physical signals.
-
-For example:
-
-- Wi-Fi → Radio waves.
-- Ethernet → Electrical signals.
-- Fiber optic → Light signals.
-
-Your laptop sends signals through Wi-Fi to your router.
-
-The data then travels through various network links until it reaches the destination network.
-
-In simple words: This layer physically transmits the bits.
-
-## **2. OSI Model Layers**
-
-OSI divides networking into 7 layers, each having a different responsibility.
-
-| Layer           | Responsibility                      | Example                     |
-| --------------- | ----------------------------------- | --------------------------- |
-| 7. Application  | Creates application requests        | HTTP                        |
-| 6. Presentation | Data format, encoding, encryption   | UTF-8, TLS-related security |
-| 5. Session      | Manages communication sessions      | Session management          |
-| 4. Transport    | Reliable or connectionless delivery | TCP, UDP                    |
-| 3. Network      | IP addressing and routing           | IPv4, IPv6                  |
-| 2. Data Link    | Local network delivery              | MAC, Wi-Fi                  |
-| 1. Physical     | Transmits actual bits               | Radio waves, cables         |
-
-Remember:
-
-- Layer 7: What do I want to send?
-- Layer 4: How should data be delivered?
-- Layer 3: Where should data go?
-- Layer 2: How do I reach the next device?
-- Layer 1: How do bits physically travel?
-
-## **3. Network Layer Protocols (IPv4 and IPv6)**
-
-IP addresses identify network interfaces and help route packets.
+IP addresses help identify network interfaces and route packets.
 
 IPv4:
 
 - Uses 32-bit addresses.
 - Example: `192.168.1.5`
-- Limited address space.
+- Has limited address space.
 
 IPv6:
 
 - Uses 128-bit addresses.
 - Example: `2001:db8::1`
-- Provides a huge address space.
+- Provides a much larger address space.
 
 ### **What is NAT?**
 
-Suppose your home has three devices:
+Suppose three devices are connected to your home router:
 
-- Laptop: 192.168.1.5
-- Mobile: 192.168.1.6
-- TV: 192.168.1.7
+- Laptop: `192.168.1.5`
+- Mobile: `192.168.1.6`
+- TV: `192.168.1.7`
 
-All access the internet through one router.
+All three devices can access the internet through a shared public IPv4 address.
 
-NAT translates private IP addresses and ports into public IP address and port information so multiple devices can share a public IPv4 address.
+NAT (Network Address Translation) translates private IP addresses and ports into public IP address and port information.
 
 ### **Who decides the path?**
 
-Routers!
+Routers use routing tables to decide the next destination (next hop) for a packet.
 
-- Routers maintain routing tables.
-- They check the destination IP.
-- They decide the next hop.
-- Routing protocols like BGP help networks exchange routing information.
+Routing protocols like BGP help networks exchange routing information.
 
-## **4. Transport Layer Protocols (TCP and UDP)**
+## **3. TCP and UDP**
 
-IP helps packets travel towards the destination, but how should data be delivered?
+The network layer helps data reach its destination, but how should the data be delivered?
 
 TCP and UDP solve this problem differently.
 
-## **5. TCP Fundamentals**
+### **TCP (Transmission Control Protocol)**
 
-TCP provides reliable and ordered delivery of data.
+TCP provides reliable and ordered data delivery.
 
-Its responsibilities:
+Its responsibilities include:
 
-- Connection establishment.
-- Data segmentation.
-- Sequencing.
-- Acknowledgements.
-- Retransmission of lost data.
-- Flow control.
-- Congestion control.
+- Establishing a connection.
+- Breaking data into smaller segments.
+- Maintaining the correct order.
+- Acknowledging received data.
+- Retransmitting lost data.
+- Flow control: Preventing the sender from overwhelming the receiver.
+- Congestion control: Reducing traffic when the network becomes congested.
 
-Example: When downloading a document, you generally want all its data to arrive correctly and in order.
+Example: When downloading a PDF, you need every part of the file correctly.
 
-Important: TCP does not provide encryption. TLS does that.
+TCP does not provide encryption. TLS handles encryption.
 
-## **6. TCP Three-Way Handshake**
+## **4. TCP Three-Way Handshake**
 
 Before exchanging application data, TCP establishes a connection.
 
-**Client**\
-**Server**
-
-SYN
-
-I want to connect.
-
-SYN-ACK
-
-I am ready too.
-
-ACK
-
-Great, connected!
-
 Connection established
 
-- SYN: Client requests a connection.
-- SYN-ACK: Server acknowledges and responds.
+- SYN: Client wants to establish a connection.
+- SYN-ACK: Server accepts and responds.
 - ACK: Client acknowledges the response.
 
 This happens at Layer 4.
 
-## **7. TCP Packet Sequencing and Acknowledgement**
+## **5. TCP Sequencing and Acknowledgement**
 
-Problem: Data can arrive out of order or get lost.
+Problem: Data may get lost or arrive in the wrong order.
 
-Solution:
+TCP solves this using:
 
 - Sequence numbers: Track the position of bytes in the data stream.
-- ACK: Receiver acknowledges received bytes.
-- Retransmission: TCP resends missing data.
+- Acknowledgements (ACK): Confirm received data.
+- Retransmission: Resends missing data.
 
-Example: If the receiver expects byte 501, it acknowledges that it has received bytes up to 500.
+For example, if the receiver sends ACK 501, it means bytes up to 500 have been received and byte 501 is expected next.
 
-## **8. UDP Fundamentals**
+## **6. UDP (User Datagram Protocol)**
 
 UDP is a connectionless transport protocol.
 
@@ -300,42 +179,42 @@ Unlike TCP:
 - No automatic retransmission.
 - Lower protocol overhead.
 
-Example: During a video call, receiving the latest video frame is often more important than waiting for an old lost frame.
+For example, during a video call, receiving the latest video frame is often more important than waiting for an old lost frame.
 
-## **9. TCP vs UDP**
+### **TCP vs UDP**
 
-| Feature        | TCP                 | UDP            |
-| -------------- | ------------------- | -------------- |
-| Connection     | Connection-oriented | Connectionless |
-| Reliability    | Yes                 | Not guaranteed |
-| Ordering       | Yes                 | No guarantee   |
-| Handshake      | Yes                 | No             |
-| Retransmission | Yes                 | Not built in   |
-| Overhead       | Higher              | Lower          |
+| Feature           | TCP      | UDP            |
+| ----------------- | -------- | -------------- |
+| Connection        | Required | Not required   |
+| Reliable delivery | Yes      | Not guaranteed |
+| Ordering          | Yes      | Not guaranteed |
+| Handshake         | Yes      | No             |
+| Retransmission    | Yes      | Not built in   |
+| Overhead          | Higher   | Lower          |
 
-## **10. UDP Use Cases**
+### **UDP use cases**
 
-- Video calls: Low latency is important.
-- Online gaming: Latest player position matters more than old updates.
-- Live audio/video: Avoid waiting for outdated data.
+- Video calls: Low latency matters.
+- Online gaming: Latest player positions matter.
+- Live audio and video: Avoid waiting for outdated data.
 
-Note: Not all video streaming uses UDP. Traditional HTTP streaming often uses TCP, while HTTP/3 uses QUIC over UDP.
+Traditional HTTP streaming often uses TCP, while HTTP/3 uses QUIC over UDP.
 
-## **11. Client-Server Architecture**
+## **7. Client-Server Architecture**
 
-Problem: Managing millions of users and their data separately on individual devices would be difficult.
+Problem: Managing millions of users and their data independently on their devices would be difficult.
 
 Solution: Centralized servers.
 
 - Client: Application used by the user.
-- Server: Provides services and processes requests.
+- Server: Processes requests and provides services.
 
 Example: Instagram.
 
 1. You open Instagram.
-2. Your phone requests your feed.
+2. Your phone requests the feed.
 3. Server fetches the data.
-4. Server sends the feed back.
+4. Server returns the feed.
 5. Your phone displays it.
 
 Advantages:
@@ -344,48 +223,35 @@ Advantages:
 - Easier authentication.
 - Easier management and scaling.
 
-Disadvantage: Server failures can affect many users if redundancy isn't implemented.
+Disadvantage: Server failure can affect many users without redundancy.
 
-## **12. Unidirectional Communication (HTTP, HTTPS, FTP, SMTP)**
+## **8. Request-Response Communication**
 
 HTTP generally follows a request-response model.
 
-```
 Client → Request → Server
 Client ← Response ← Server
-```
 
-Protocols:
+Common protocols:
 
 - HTTP: Browser-server communication.
 - HTTPS: HTTP protected by TLS.
 - FTP: File transfer.
 - SMTP: Sending and relaying emails.
 
-Important: These protocols involve exchanges in both directions. The term unidirectional here refers to the client-initiated request-response model, not literally one-way data transfer.
+These protocols exchange data in both directions, but communication is generally initiated by the client.
 
-## **13. WebSockets (Bidirectional Communication)**
+## **9. WebSockets (Bidirectional Communication)**
 
-Problem: In HTTP, the client generally needs to make requests to check for new data.
+Problem: In traditional HTTP, the client generally needs to request new data.
 
-For example, a chat application repeatedly asks:
-
-"Any new messages?"
+For example, a chat application repeatedly asks the server, "Any new messages?"
 
 This is called polling.
 
 Solution: WebSockets.
 
-WebSocket establishes a persistent connection over which both client and server can send messages independently.
-
-**Client**\
-**Server**
-
-Message
-
-New message
-
-Both sides can initiate communication.
+WebSocket creates a persistent connection between the client and server. Both can send messages independently without waiting for a new request.
 
 Uses:
 
@@ -396,111 +262,103 @@ Uses:
 
 WebSockets typically use TCP underneath.
 
-## **14. HTTP vs HTTPS (SSL/TLS)**
+## **10. HTTP vs HTTPS (SSL/TLS)**
 
 HTTP:
 
 - Communication without TLS encryption.
-- Typically uses port 80.
+- Default port 80.
 
 HTTPS:
 
 - HTTP protected by TLS.
-- Typically uses port 443.
+- Default port 443.
 
-TLS provides:
+TLS provides three things:
 
-1. Encryption: Protects data from being read.
-2. Authentication: Helps verify server identity.
-3. Integrity: Detects unauthorized modification.
+- Encryption: Prevents unauthorized reading.
+- Authentication: Helps verify the server's identity.
+- Integrity: Detects unauthorized changes to data.
 
-SSL is an older security protocol. Modern HTTPS uses TLS.
+SSL is older, and modern HTTPS uses TLS.
 
-Remember: TCP provides reliable delivery; TLS provides encryption.
+TCP provides reliable delivery, while TLS provides encryption and other security protections.
 
-## **15. TCP-Based Application Layer Protocols**
+## **11. TCP-Based Application Protocols**
 
-Application protocols use transport protocols to exchange data.
+| Protocol | Purpose                  |
+| -------- | ------------------------ |
+| HTTP/1.1 | Web communication        |
+| HTTP/2   | Web communication        |
+| HTTPS    | Secure web communication |
+| FTP      | File transfer            |
+| SMTP     | Sending emails           |
+| IMAP     | Retrieving emails        |
+| SSH      | Secure remote access     |
 
-| Protocol | Transport                          | Purpose                  |
-| -------- | ---------------------------------- | ------------------------ |
-| HTTP/1.1 | TCP                                | Web communication        |
-| HTTP/2   | TCP                                | Web communication        |
-| HTTPS    | TCP with TLS (HTTP/1.1 and HTTP/2) | Secure web communication |
-| FTP      | TCP                                | File transfer            |
-| SMTP     | TCP                                | Sending emails           |
-| IMAP     | TCP                                | Retrieving emails        |
-| SSH      | TCP                                | Secure remote access     |
+These generally use TCP. However, HTTP/3 uses QUIC over UDP.
 
-Important: HTTP/3 uses QUIC over UDP, not TCP.
+## **12. Peer-to-Peer (P2P) Architecture**
 
-## **16. Peer-to-Peer (P2P) Architecture**
+Problem: A central server can become a bottleneck when handling too many requests.
 
-Problem: In client-server architecture, one central server handles all requests and can become a bottleneck.
+Solution: P2P architecture.
 
-Solution: P2P.
-
-Devices communicate and share resources directly.
-
-Each device can act as both:
-
-- Client: Requests data.
-- Server: Provides data.
+Devices directly share resources with each other. Each device can act as both a client and a server.
 
 Example: BitTorrent.
 
-1. A large file is divided into pieces.
+Peers directly exchange file pieces.
+
+1. A large file is divided into smaller pieces.
 2. Different users have different pieces.
 3. Your computer downloads pieces from multiple users.
 4. Your computer also shares downloaded pieces.
-5. Eventually, you collect the complete file.
+5. Eventually, you receive the complete file.
 
 ### **Client-Server vs P2P**
 
-| Client-Server                 | P2P                       |
-| ----------------------------- | ------------------------- |
-| Central server                | Distributed peers         |
-| Server provides resources     | Peers share resources     |
-| Server can become bottleneck  | Workload distributed      |
-| Easier centralized management | More complex coordination |
-| Instagram                     | BitTorrent                |
+| Client-Server                  | P2P                     |
+| ------------------------------ | ----------------------- |
+| Central server                 | Distributed peers       |
+| Server provides resources      | Peers share resources   |
+| Server can become a bottleneck | Workload is distributed |
+| Easier management              | Complex coordination    |
+| Instagram                      | BitTorrent              |
 
-P2P can still use central servers for coordination and peer discovery.
+P2P can still use central servers for coordination and discovering peers.
 
-## **17. WhatsApp Messaging Architecture**
+## **13. WhatsApp Messaging Architecture**
 
-Let's combine the concepts.
-
-You send "Hey Rahul" to Rahul.
+Let's combine everything using the message "Hey Rahul."
 
 1. Application: WhatsApp prepares the message.
-2. Encryption: WhatsApp uses end-to-end encryption for personal messages.
-3. Transport: Data is transmitted using the underlying transport mechanisms.
-4. Network: IP addresses and routers move data towards WhatsApp's servers.
-5. Data Link: Frames carry data across local network links.
-6. Physical: Bits travel through Wi-Fi, cables and other network links.
+2. Encryption: Personal messages use end-to-end encryption.
+3. Transport: Data is transmitted using underlying transport mechanisms.
+4. Network: IP addresses and routers move packets towards WhatsApp's servers.
+5. Data Link: Frames transfer data across local network links.
+6. Physical: Bits travel through Wi-Fi, cables and other signals.
 7. Server: WhatsApp handles message delivery.
-8. Rahul's device: Receives and decrypts the message.
+8. Receiver: Rahul's device receives and decrypts the message.
 
-Important distinction:
+HTTPS protects communication between your device and the server.
 
-- HTTPS encryption protects communication between your device and server.
-- End-to-end encryption protects message content between communicating devices.
+End-to-end encryption protects message content between the communicating devices.
 
 WhatsApp's exact internal networking implementation is proprietary.
 
-## **18. Reliable Paths and Secured Connections**
+## **14. Reliable Paths vs Secured Connections**
 
 These are two different concepts.
 
 ### **Reliable paths**
 
-- Routing tables help routers decide where to forward packets.
-- Routing protocols such as BGP help networks learn routes.
+- Routing tables help routers forward packets.
+- BGP helps networks learn routes.
 - If a route fails, routing systems may find another route.
-- TCP provides reliable delivery through acknowledgements and retransmission.
+- TCP provides reliable delivery using acknowledgements and retransmission.
 
-Remember: IP itself does not guarantee delivery or a fixed path.
+IP itself does not guarantee delivery or a fixed path.
 
 ### **Secured connections**
 
@@ -510,4 +368,4 @@ TLS protects communication through:
 - Authentication.
 - Integrity.
 
-Example: HTTPS protects communication between your browser and a website.
+For example, HTTPS protects communication between your browser and a website.

@@ -128,18 +128,25 @@ Elasticsearch creates an index that maps words to documents.
 | Galaxy  | 2           |
 | Pro     | 1           |
 
-When someone searches for `iPhone`, Elasticsearch can quickly find matching products without scanning every product individually.
+When someone searches for `iPhone`, Elasticsearch can quickly find matching products without scanning every product individually. which are 1 , 3
 
 ### **Fuzzy search vs semantic search**
 
 Fuzzy search handles spelling mistakes.
-
 Example:
 
 - User searches: `iphon`
 - Actual product: `iPhone`
 
 It can match them using techniques like Levenshtein distance, which calculates the number of character changes required to convert one word into another.
+
+number of operations required to convert the word input by the user into the already present words in db
+
+Example
+Insertion	Laptp → Laptop
+Deletion	Laptopp → Laptop
+Substitution	Laptap → Laptop
+Transposition	Lpatop → Laptop 
 
 Semantic search focuses on meaning rather than exact words.
 
@@ -202,16 +209,6 @@ This process is commonly called ETL:
 - Transform: Clean and organize the data.
 - Load: Store the processed data in the warehouse.
 
-### **OLTP vs OLAP**
-
-| OLTP                       | OLAP                       |
-| -------------------------- | -------------------------- |
-| Handles daily transactions | Handles analytical queries |
-| Places orders              | Analyzes sales             |
-| Updates user information   | Analyzes customer trends   |
-| Current operational data   | Historical data            |
-
-Popular data warehouses include Google BigQuery, Amazon Redshift and Snowflake.
 
 ## **5. Cassandra DB**
 
@@ -223,8 +220,6 @@ Millions of users are sending messages simultaneously. Your system needs to:
 - Store billions of messages.
 - Distribute data across multiple servers.
 - Continue working even if some servers fail.
-
-This is where Apache Cassandra becomes useful.
 
 Cassandra is a distributed wide-column NoSQL database designed for highly available, scalable workloads.
 
@@ -245,6 +240,12 @@ Unlike traditional master-slave architectures, Cassandra uses a peer-to-peer arc
 This makes horizontal scaling easier.
 
 ### **What data do we store in Cassandra?**
+in rows and columns (tables)
+Now you might ask: isn't this SQL?
+
+It looks similar, but the internal storage and working are different.
+
+Cassandra is a wide-column NoSQL database. You design its tables around how you want to retrieve data.
 
 Cassandra is commonly used for:
 
@@ -280,7 +281,6 @@ Its major strength is handling large, distributed, write-heavy workloads.
 | Cassandra            | Massive distributed, write-heavy workloads   |
 | Elasticsearch        | Full-text and fuzzy search                   |
 | Vector DB            | Semantic search using embeddings             |
-| BigQuery / Snowflake | Historical analytics and reporting           |
 
 ### **One practical example**
 
@@ -290,7 +290,6 @@ Imagine you're building Amazon:
 - Flexible product catalog → MongoDB.
 - Product search → Elasticsearch.
 - Semantic product search → Vector search.
-- Massive user activity events → Cassandra.
-- Sales analytics and reports → BigQuery.
+- Massive user activity events → Cassandra
 
 Remember: You don't need all these databases in one application. Each adds complexity. Choose only what your application's requirements justify.
